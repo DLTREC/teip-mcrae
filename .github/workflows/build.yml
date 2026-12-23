@@ -1,0 +1,40 @@
+name: Compilar
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar (Apple Silicon e Intel)
+        run: |
+          cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build --config Release --target TeipMcRae_AU TeipMcRae_VST3 TeipMcRae_Standalone motor_prueba daw_prueba
+      - name: Probar el motor y el plugin
+        run: |
+          "$(find build -name motor_prueba -type f -perm +111 | head -1)"
+          "$(find build -name daw_prueba -type f -perm +111 | head -1)"
+      - name: Armar el paquete
+        run: |
+          S=build/TeipMcRae_artefacts/Release; D="Teip McRae"; mkdir "$D"
+          cp -R "$S/AU/Teip McRae.component" "$S/VST3/Teip McRae.vst3" "$S/Standalone/Teip McRae.app" "$D/"
+          cp instalar.sh LICENSE LICENCIAS.md "$D/"
+          for x in component vst3 app; do codesign --force --deep --sign - "$D/Teip McRae.$x"; codesign --verify --strict "$D/Teip McRae.$x"; done
+          ditto -c -k --keepParent "$D" TeipMcRae-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: TeipMcRae-Mac, path: TeipMcRae-Mac.zip }
+      - name: Validación oficial de Audio Units (la que usa Logic)
+        run: |
+          bash "Teip McRae/instalar.sh"
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -v aumu Teip Dltr
+      - if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" TeipMcRae-Mac.zip --prerelease --generate-notes
