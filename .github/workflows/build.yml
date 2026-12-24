@@ -20,7 +20,6 @@ jobs:
         include:
           - { mac: macos-15, sufijo: '' }          # Apple Silicon: de acá sale el paquete publicado
           - { mac: macos-15-intel, sufijo: -intel } # mismo paquete universal, validado en Intel
-          - { mac: macos-14, sufijo: -14 }
           - { mac: macos-26, sufijo: -26 }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
