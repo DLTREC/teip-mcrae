@@ -8,7 +8,13 @@ permissions:
   contents: write
 jobs:
   mac:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mac: macos-15, sufijo: '' }          # Apple Silicon: de acá sale el paquete publicado
+          - { mac: macos-15-intel, sufijo: -intel } # mismo paquete universal, validado en Intel
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -28,13 +34,13 @@ jobs:
           for x in component vst3 app; do codesign --force --deep --sign - "$D/Teip McRae.$x"; codesign --verify --strict "$D/Teip McRae.$x"; done
           ditto -c -k --keepParent "$D" TeipMcRae-Mac.zip
       - uses: actions/upload-artifact@v4
-        with: { name: TeipMcRae-Mac, path: TeipMcRae-Mac.zip }
+        with: { name: 'TeipMcRae-Mac${{ matrix.sufijo }}', path: TeipMcRae-Mac.zip }
       - name: Validación oficial de Audio Units (la que usa Logic)
         run: |
           bash "Teip McRae/instalar.sh"
           killall -9 AudioComponentRegistrar || true
           sleep 3
           auval -v aumu Teip Dltr
-      - if: startsWith(github.ref, 'refs/tags/v')
+      - if: startsWith(github.ref, 'refs/tags/v') && matrix.sufijo == ''
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "$GITHUB_REF_NAME" TeipMcRae-Mac.zip --prerelease --generate-notes
