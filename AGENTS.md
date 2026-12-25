@@ -6,10 +6,10 @@ Plugin AU/VST3 (y app suelta) para afinar, transponer y hacer varispeed de una i
 ## Aprobado
 Nombre Teip McRae; grabador, perillas y fuentes; personaje (diva rubia original); setlist, entrada de recital y show cortado; plugin en modo Cinta (el beat se carga adentro).
 
-## Dónde quedamos (23/12/2026)
+## Dónde quedamos (25/12/2026)
 - Código 0.1 completo y subido. Las pruebas del motor y del DAW simulado pasan en Linux; la del motor también en GitHub.
-- **Nunca se compiló en Mac.** Hasta ahora GitHub no asignó ninguna: los tres primeros intentos vencieron a los 15 minutos con "The job was not acquired by Runner". El cuarto (corrida 51482324968) estaba en cola.
-- Próximo paso: que corra la compilación (`gh run rerun ID --failed` si venció), corregir lo que falle hasta que pasen las pruebas y `auval`, bajar `TeipMcRae-Mac` y dárselo a Caci para instalar.
+- 25/12/2026: compiló en Mac (paquete universal). En una Mac Intel pasaron las dos pruebas y `auval` (corrida 51852981915). En Apple Silicon falta ejecutarlo: GitHub no asignó una de esas Macs.
+- Próximo paso: que Caci lo instale y lo pruebe en Logic y Ableton en su M2 Max.
 - No publicar versión ni tag sin su ok.
 - Personaje: es una diva inventada. No se reemplaza ni se retoca para parecerse a una persona real.
 
