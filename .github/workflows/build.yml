@@ -30,9 +30,10 @@ jobs:
           cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
           cmake --build build --config Release --target TeipMcRae_AU TeipMcRae_VST3 TeipMcRae_Standalone motor_prueba daw_prueba
       - name: Probar el motor y el plugin
+        shell: bash
         run: |
-          "$(find build -name motor_prueba -type f -perm +111 | head -1)"
-          "$(find build -name daw_prueba -type f -perm +111 | head -1)"
+          "$(find build -name motor_prueba -type f -perm +111 | head -1)" | tee motor.txt; grep -q "Todo bien" motor.txt
+          "$(find build -name daw_prueba -type f -perm +111 | head -1)" | tee daw.txt; grep -q "Todo bien" daw.txt
       - name: Armar el paquete
         run: |
           S=build/TeipMcRae_artefacts/Release; D="Teip McRae"; mkdir "$D"

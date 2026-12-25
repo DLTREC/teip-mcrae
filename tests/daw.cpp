@@ -2,6 +2,9 @@
 #include "../Source/Procesador.h"
 #include <cstdio>
 #include <thread>
+#if defined(__APPLE__)
+ #include <CoreFoundation/CoreFoundation.h>
+#endif
 static int fallas = 0;
 static void ver(bool ok, const char* q, double v = 0) { std::printf("%s %-52s %.3f\n", ok ? "OK " : "MAL", q, v); if (! ok) ++fallas; }
 struct Cabeza : juce::AudioPlayHead { bool play = false; juce::int64 h = 0; juce::Optional<PositionInfo> getPosition() const override { PositionInfo p; p.setIsPlaying(play); p.setTimeInSamples(h); p.setBpm(90.0); return p; } };
@@ -63,7 +66,14 @@ int main(int argc, char** argv) {
         std::atomic<bool> fin { false }; std::thread audio([&] { juce::AudioBuffer<float> b(2, 512); juce::MidiBuffer m; while (! fin) { p->processBlock(b, m); juce::Thread::sleep(10); } });
         juce::MessageManager::getInstance()->runDispatchLoop(); fin = true; audio.join(); return 0;
     }
+   #if JUCE_MAC   // en una consola de Mac runDispatchLoop vuelve sin esperar: se atienden los mensajes a mano
+    static std::atomic<bool> listo { false };
+    std::thread prueba([] { probar(); listo = true; });
+    while (! listo) CFRunLoopRunInMode(kCFRunLoopDefaultMode, .02, false);
+    prueba.join();
+   #else
     juce::Thread::launch([] { probar(); juce::MessageManager::callAsync([] { juce::MessageManager::getInstance()->stopDispatchLoop(); }); });
     juce::MessageManager::getInstance()->runDispatchLoop();
+   #endif
     return fallas != 0;
 }
